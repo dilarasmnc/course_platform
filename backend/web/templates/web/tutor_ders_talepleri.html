@@ -1,0 +1,40 @@
+{% extends "web/base.html" %}
+{% block title %}Ders Talepleri | Eğitmen Paneli{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <h2 class="fw-bold text-center mb-4">📚 Gelen Ders Talepleri</h2>
+
+  <div class="row g-4">
+    {% for r in requests %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm border-0">
+          <div class="card-body">
+            <h5 class="card-title">{{ r.subject.name }}</h5>
+            <p class="card-text mb-1"><strong>Öğrenci:</strong> {{ r.student.user.get_full_name|default:r.student.user.username }}</p>
+            <p class="card-text"><strong>Durum:</strong>
+              {% if r.status == 'pending' %}
+                <span class="badge bg-warning text-dark">Beklemede</span>
+              {% elif r.status == 'accepted' %}
+                <span class="badge bg-success">Kabul Edildi</span>
+              {% else %}
+                <span class="badge bg-danger">Reddedildi</span>
+              {% endif %}
+            </p>
+
+            {% if r.status == 'pending' %}
+              <form method="post" action="{% url 'ders-talebi-guncelle' r.id %}" class="d-flex gap-2">
+                {% csrf_token %}
+                <button name="action" value="accept" class="btn btn-success btn-sm w-50">Kabul Et</button>
+                <button name="action" value="reject" class="btn btn-outline-danger btn-sm w-50">Reddet</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-center text-muted">Henüz bir ders talebi bulunmuyor.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

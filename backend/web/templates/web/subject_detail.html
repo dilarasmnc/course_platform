@@ -1,0 +1,66 @@
+{% extends "web/base.html" %}
+{% block title %}{{ subject.name }} | Ders Platformu{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+  <div class="row g-4">
+    
+    <!-- SOL TARAF (4/12): Kurs Bilgileri -->
+    <div class="col-lg-4 col-md-5">
+      <div class="card shadow-sm h-100">
+        <img src="https://picsum.photos/seed/{{ subject.id }}/600/400" 
+             class="card-img-top rounded-top" 
+             alt="{{ subject.name }}">
+        <div class="card-body">
+          <h3 class="fw-bold">{{ subject.name }}</h3>
+          {% if subject.description %}
+            <p class="text-muted">{{ subject.description }}</p>
+          {% else %}
+            <p class="text-muted">Bu kurs için henüz açıklama eklenmemiş.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- SAĞ TARAF (8/12): Eğitmenler -->
+    <div class="col-lg-8 col-md-7">
+      <h4 class="fw-bold mb-4">{{ subject.name }} kursunu veren eğitmenler</h4>
+      
+      <!-- EĞİTMEN KARTLARI (3 sütun) -->
+      <div class="row g-4">
+        {% for t in tutors %}
+          <div class="col-lg-4 col-md-6 col-sm-12">
+            <div class="square-card">
+              <img src="https://picsum.photos/seed/tutor{{ t.user_id }}/400/400" alt="{{ t.user.username }}">
+              <div class="card-body">
+                <h5 class="mb-1">{{ t.user.get_full_name|default:t.user.username }}</h5>
+                <small class="text-light">
+                  {% for sub in t.subjects.all %}
+                    {{ sub.name }}{% if not forloop.last %}, {% endif %}
+                  {% endfor %}
+                </small><br>
+                <span class="badge bg-primary mt-1">Puan: {{ t.rating }}</span>
+                <span class="badge bg-success mt-1">Saatlik: {{ t.hourly_rate }}</span>
+              </div>
+            </div>
+
+            <div class="text-center mt-2">
+              {% if request.user.is_authenticated %}
+                <a href="{% url 'lesson-request-create' %}?subject_id={{ subject.id }}" class="btn btn-danger mt-3">Ders Talebi Oluştur</a>
+
+              {% else %}
+                <a class="btn btn-outline-secondary btn-sm" href="{% url 'login' %}">
+                  Giriş yap & talep oluştur
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-muted text-center">Bu kurs için şu anda atanmış eğitmen bulunmamaktadır.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

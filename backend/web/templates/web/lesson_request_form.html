@@ -1,0 +1,26 @@
+{% extends "web/base.html" %}
+{% block title %}Ders Talebi Oluştur | Ders Platformu{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <div class="text-center mb-4">
+    <h2 class="fw-bold">🎯 Ders Talebi Oluştur</h2>
+    <p class="text-muted">Dersini ve eğitmenini seç, talebini gönder!</p>
+  </div>
+
+  <form method="post" class="p-4 bg-white rounded shadow-sm" style="max-width: 500px; margin:auto;">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label for="id_subject" class="form-label fw-semibold">Ders</label>
+      {{ form.subject }}
+    </div>
+
+    <div class="mb-3">
+      <label for="id_tutor" class="form-label fw-semibold">Eğitmen</label>
+      {{ form.tutor }}
+    </div>
+
+    <button type="submit" class="btn btn-danger w-100 fw-semibold">Talep Gönder</button>
+  </form>
+</div>
+{% endblock %}

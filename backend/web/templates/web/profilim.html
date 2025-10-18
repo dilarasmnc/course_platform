@@ -1,0 +1,86 @@
+{% extends "web/base.html" %}
+{% block title %}Profilim | Ders Platformu{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <div class="row g-4">
+    
+    <!-- SOL PANEL (Kullanıcı Bilgileri + Güncelleme) -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm border-0 p-4 h-100">
+        <h4 class="fw-bold mb-3">{{ user.get_full_name|default:user.username }}</h4>
+        <p class="mb-1"><strong>Rol:</strong> {{ user.role|title }}</p>
+        <p class="mb-3"><strong>Mevcut E-posta:</strong> {{ user.email }}</p>
+
+        <!-- Email Güncelleme -->
+        <form method="post" class="mb-4">
+          {% csrf_token %}
+          <label class="form-label fw-semibold">Yeni E-posta</label>
+          <input type="email" name="new_email" class="form-control mb-2" placeholder="Yeni e-posta adresinizi girin" required>
+          <button type="submit" name="change_email" class="btn btn-outline-primary w-100">E-posta Güncelle</button>
+        </form>
+
+        <!-- Şifre Güncelleme -->
+        <form method="post" class="mt-3">
+          {% csrf_token %}
+          <label class="form-label fw-semibold">Şifre Değiştir</label>
+          {{ password_form.old_password.errors }}
+          <input type="password" name="old_password" class="form-control mb-2" placeholder="Eski şifre" required>
+          
+          <input type="password" name="new_password1" class="form-control mb-2" placeholder="Yeni şifre" required>
+          <input type="password" name="new_password2" class="form-control mb-3" placeholder="Yeni şifre (tekrar)" required>
+
+          <button type="submit" name="change_password" class="btn btn-outline-danger w-100">Şifre Güncelle</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- SAĞ PANEL (Rol bazlı içerik) -->
+    <div class="col-lg-8">
+      {% if is_tutor %}
+        <div class="card shadow-sm border-0 p-4">
+          <h5 class="fw-bold mb-3">🎓 Verdiğin Kurslar</h5>
+          {% if kurslar %}
+            <ul class="list-group list-group-flush">
+              {% for k in kurslar %}
+                <li class="list-group-item">{{ k.name }}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-muted">Henüz kurs tanımlı değil.</p>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if is_student %}
+        <div class="card shadow-sm border-0 p-4">
+          <h5 class="fw-bold mb-3">📚 Ders Taleplerim</h5>
+          {% if talepler %}
+            <div class="row g-3">
+              {% for t in talepler %}
+                <div class="col-md-6">
+                  <div class="border rounded p-3 h-100">
+                    <h6 class="fw-bold mb-1">{{ t.subject.name }}</h6>
+                    <p class="small mb-1">Eğitmen: {{ t.tutor.user.get_full_name|default:t.tutor.user.username }}</p>
+                    <small class="text-muted">Tarih: {{ t.created_at|date:"d.m.Y" }}</small><br>
+                    {% if t.status == "pending" %}
+                      <span class="badge bg-warning text-dark mt-2">Beklemede</span>
+                    {% elif t.status == "accepted" %}
+                      <span class="badge bg-success mt-2">Kabul Edildi</span>
+                    {% elif t.status == "rejected" %}
+                      <span class="badge bg-danger mt-2">Reddedildi</span>
+                    {% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-muted">Henüz bir ders talebin bulunmuyor.</p>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}
